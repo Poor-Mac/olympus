@@ -340,7 +340,7 @@ class MatchState(BaseState):
         if self.pause_font_title is None:
             self.pause_font_title = pygame.font.Font(None, 64)
             self.pause_font_option = pygame.font.Font(None, 42)
-            self.pause_font_hint = pygame.font.Font(None, 22)
+            self.pause_font_hint = pygame.font.Font(None, 18)
 
         # Dark overlay
         overlay = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT))
@@ -349,8 +349,8 @@ class MatchState(BaseState):
         screen.blit(overlay, (0, 0))
 
         # Parchment card
-        card_w = 320
-        card_h = 240
+        card_w = 300
+        card_h = 220
         card_x = (SCREEN_WIDTH - card_w) // 2
         card_y = (SCREEN_HEIGHT - card_h) // 2
         pygame.draw.rect(screen, COLOR_PARCHMENT_DARK,
@@ -362,22 +362,22 @@ class MatchState(BaseState):
 
         # Title
         title_shadow = self.pause_font_title.render("PAUSED", True, (80, 65, 45))
-        screen.blit(title_shadow, title_shadow.get_rect(center=(cx + 2, card_y + 52)))
+        screen.blit(title_shadow, title_shadow.get_rect(center=(cx + 2, card_y + 45)))
         title = self.pause_font_title.render("PAUSED", True, COLOR_GOLD_ACCENT)
-        screen.blit(title, title.get_rect(center=(cx, card_y + 50)))
+        screen.blit(title, title.get_rect(center=(cx, card_y + 43)))
 
         # Decorative line
         pygame.draw.line(screen, COLOR_GOLD_ACCENT,
-                         (cx - 80, card_y + 80), (cx + 80, card_y + 80), 1)
+                         (card_x + 30, card_y + 72), (card_x + card_w - 30, card_y + 72), 1)
 
         # Options
         for i, option in enumerate(self.pause_options):
-            y = card_y + 110 + i * 50
+            y = card_y + 105 + i * 45
             is_selected = (i == self.pause_selected)
 
             if is_selected:
-                pill_w = 220
-                pill_h = 38
+                pill_w = card_w - 40
+                pill_h = 36
                 pill_rect = pygame.Rect(cx - pill_w // 2, y - pill_h // 2,
                                         pill_w, pill_h)
                 pygame.draw.rect(screen, (170, 155, 125), pill_rect, border_radius=6)
@@ -390,11 +390,11 @@ class MatchState(BaseState):
 
             if is_selected:
                 arrow = self.pause_font_option.render(">", True, COLOR_GOLD_ACCENT)
-                screen.blit(arrow, (text_rect.left - 30, text_rect.top))
+                screen.blit(arrow, (text_rect.left - 25, text_rect.top))
 
         # Hint
         hint = self.pause_font_hint.render(
-            "W/S to navigate  |  Enter to select  |  Esc to resume",
+            "W/S: Move  |  Enter: Select  |  Esc: Resume",
             True, (100, 90, 75)
         )
-        screen.blit(hint, hint.get_rect(center=(cx, card_y + card_h - 20)))
+        screen.blit(hint, hint.get_rect(center=(cx, card_y + card_h - 18)))
