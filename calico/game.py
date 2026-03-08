@@ -17,7 +17,7 @@ class Game:
         self.settings = {
             "match_duration": 180,    # seconds
             "difficulty": "normal",   # "easy", "normal", "hard"
-            "sfx_volume": 7,          # 0-10
+            "sfx_volume": 0,          # 0-10
             "music_volume": 5,        # 0-10
         }
 
