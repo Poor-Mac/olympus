@@ -159,5 +159,5 @@ class MenuState(BaseState):
         screen.blit(hint, hint_rect)
 
         # Version
-        ver = self.font_hint.render("v0.4.0", True, (60, 50, 40))
+        ver = self.font_hint.render("v1.0.0-beta", True, (60, 50, 40))
         screen.blit(ver, (SCREEN_WIDTH - ver.get_width() - 12, SCREEN_HEIGHT - 28))
