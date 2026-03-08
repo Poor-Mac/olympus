@@ -13,8 +13,9 @@ from calico.entities.player import PlayerState
 class CombatSystem:
     """Handles punches, tackles, and their effects."""
 
-    def __init__(self):
+    def __init__(self, sound=None):
         self.hit_events = []  # List of (attacker_pos, target_pos, type) for effects
+        self.sound = sound
 
     def clear_events(self):
         self.hit_events = []
@@ -52,7 +53,6 @@ class CombatSystem:
 
         if target is not None:
             self._resolve_hit(attacker, target, TACKLE_STUN_DURATION, ball, "tackle")
-            # Ball knock-loose is now handled in _resolve_hit (before stun)
 
         # Attacker has recovery period after tackle regardless
         attacker.end_tackle()

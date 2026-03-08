@@ -17,7 +17,7 @@ class MenuState(BaseState):
     def __init__(self, game):
         super().__init__(game)
         self.selected = 0
-        self.options = ["Play", "Tutorial", "Settings", "Quit"]
+        self.options = ["Play", "Tutorial", "Settings", "History", "Quit"]
         self.font_title = None
         self.font_subtitle = None
         self.font_option = None
@@ -33,6 +33,9 @@ class MenuState(BaseState):
             self.font_option = pygame.font.Font(None, 48)
             self.font_hint = pygame.font.Font(None, 24)
             self._load_logo()
+        # Start menu music
+        if self.game.sound:
+            self.game.sound.play_music("music_menu")
 
     def _load_logo(self):
         """Load the logo image from assets, scaled to fit the menu."""
@@ -52,6 +55,11 @@ class MenuState(BaseState):
         except (pygame.error, FileNotFoundError):
             self.logo = None
 
+    def exit(self):
+        """Stop menu music when leaving."""
+        if self.game.sound:
+            self.game.sound.stop_music()
+
     def handle_event(self, event):
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_UP or event.key == pygame.K_w:
@@ -70,6 +78,8 @@ class MenuState(BaseState):
             self.game.change_state("tutorial")
         elif self.options[self.selected] == "Settings":
             self.game.change_state("settings")
+        elif self.options[self.selected] == "History":
+            self.game.change_state("match_history")
         elif self.options[self.selected] == "Quit":
             self.game.quit()
 
@@ -87,7 +97,7 @@ class MenuState(BaseState):
 
         if self.logo is not None:
             screen.blit(self.logo, self.logo_rect)
-            options_start_y = self.logo_rect.bottom + 40
+            options_start_y = self.logo_rect.bottom + 30
         else:
             # Fallback: text title with decorative lines
             cx = SCREEN_WIDTH // 2
@@ -118,7 +128,7 @@ class MenuState(BaseState):
 
         # Menu options with parchment pill behind selected
         for i, option in enumerate(self.options):
-            y = options_start_y + i * 60
+            y = options_start_y + i * 52
             is_selected = (i == self.selected)
 
             if is_selected:

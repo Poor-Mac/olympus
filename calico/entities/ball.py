@@ -16,7 +16,7 @@ from calico.utils.timer import Timer
 class Ball:
     """The game ball. Can be held by a player, in flight, or loose on the ground."""
 
-    def __init__(self, x: float = None, y: float = None):
+    def __init__(self, x: float = None, y: float = None, sound=None):
         if x is None:
             x = PITCH_CENTER_X
         if y is None:
@@ -29,6 +29,7 @@ class Ball:
         self.last_team_id = None  # Team that last possessed the ball
         self.grace_timer = Timer()  # Prevents instant re-grab after knock-loose
         self.grace_team_id = None  # Team that knocked ball loose (can't re-grab during grace)
+        self.sound = sound
 
         # Release tracking — prevents the passer/shooter from re-grabbing their own release
         self.released_by = None       # Player who intentionally released (pass/shoot)
@@ -64,9 +65,13 @@ class Ball:
         if self.pos.y - BALL_RADIUS < PITCH_RECT.top:
             self.pos.y = PITCH_RECT.top + BALL_RADIUS
             self.vel.y = abs(self.vel.y) * BALL_BOUNCE_DAMPING
+            if self.sound:
+                self.sound.play("ball_bounce")
         elif self.pos.y + BALL_RADIUS > PITCH_RECT.bottom:
             self.pos.y = PITCH_RECT.bottom - BALL_RADIUS
             self.vel.y = -abs(self.vel.y) * BALL_BOUNCE_DAMPING
+            if self.sound:
+                self.sound.play("ball_bounce")
 
         # Bounce off left/right walls — but let the ball through goal openings
         # Left wall
@@ -76,6 +81,8 @@ class Ball:
                 # Hit the wall (not the goal opening) — bounce back
                 self.pos.x = PITCH_RECT.left + BALL_RADIUS
                 self.vel.x = abs(self.vel.x) * BALL_BOUNCE_DAMPING
+                if self.sound:
+                    self.sound.play("ball_bounce")
 
         # Right wall
         if self.pos.x + BALL_RADIUS > PITCH_RECT.right:
@@ -83,6 +90,8 @@ class Ball:
             if not in_goal_opening:
                 self.pos.x = PITCH_RECT.right - BALL_RADIUS
                 self.vel.x = -abs(self.vel.x) * BALL_BOUNCE_DAMPING
+                if self.sound:
+                    self.sound.play("ball_bounce")
 
         # Safety clamp — if ball somehow goes way off-screen, reset it
         # (goal depth is 30px, allow a small margin past that for scoring detection)
@@ -103,6 +112,8 @@ class Ball:
         # Clear release tracking — ball has been caught
         self.released_by = None
         self.release_grace.remaining = 0
+        if self.sound:
+            self.sound.play("ball_pickup")
 
     def release(self, direction: pygame.math.Vector2, speed: float):
         """Throw/pass the ball in a direction at a speed."""
@@ -125,10 +136,14 @@ class Ball:
         """Shoot the ball toward a goal."""
         self.release(direction, BALL_SHOT_SPEED)
         self.is_shot = True
+        if self.sound:
+            self.sound.play("ball_shoot")
 
     def pass_to(self, direction: pygame.math.Vector2):
         """Pass the ball to a teammate."""
         self.release(direction, BALL_PASS_SPEED)
+        if self.sound:
+            self.sound.play("ball_kick")
 
     def knock_loose(self, attacker_pos: pygame.math.Vector2):
         """Ball is knocked free from a tackle/punch."""
@@ -164,6 +179,9 @@ class Ball:
         # Clear any release tracking (knock-loose overrides pass/shoot grace)
         self.released_by = None
         self.release_grace.remaining = 0
+
+        if self.sound:
+            self.sound.play("ball_loose")
 
     def can_be_picked_up_by(self, player) -> bool:
         """Check if this player can pick up the ball right now."""

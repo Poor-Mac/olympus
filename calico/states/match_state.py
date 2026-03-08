@@ -43,6 +43,8 @@ class MatchState(BaseState):
         self.pause_font_title = None
         self.pause_font_option = None
         self.pause_font_hint = None
+        self.last_countdown_text = None
+        self.whistle_played = False
 
     def enter(self, **kwargs):
         # Check if we're resuming after a goal (teams already exist)
@@ -68,12 +70,12 @@ class MatchState(BaseState):
         self.opponent_team = self.team_b
 
         # Create ball
-        self.ball = Ball()
+        self.ball = Ball(sound=self.game.sound)
 
         # Set up systems
         self.physics = PhysicsSystem()
-        self.combat = CombatSystem()
-        self.scoring = ScoringSystem()
+        self.combat = CombatSystem(sound=self.game.sound)
+        self.scoring = ScoringSystem(sound=self.game.sound)
         self.input_handler = InputHandler()
 
         # AI controllers
@@ -97,6 +99,12 @@ class MatchState(BaseState):
         self.kickoff_timer = KICKOFF_DELAY
         self.is_kickoff = True
         self.match_paused = False
+        self.last_countdown_text = None
+        self.whistle_played = False
+
+        # Start match music
+        if self.game.sound:
+            self.game.sound.play_music("music_match")
 
         # Reset player positions
         self.team_a.reset_players()
@@ -114,6 +122,11 @@ class MatchState(BaseState):
         else:
             self.controlled_player = self.player_team.players[0]
         self.controlled_player.is_human_controlled = True
+
+    def exit(self):
+        """Stop music when leaving match state."""
+        if self.game.sound:
+            self.game.sound.stop_music()
 
     def handle_event(self, event):
         if event.type != pygame.KEYDOWN:
@@ -179,6 +192,22 @@ class MatchState(BaseState):
         # Kickoff delay
         if self.is_kickoff:
             self.kickoff_timer -= dt
+            # Determine countdown text for sound triggering
+            if self.kickoff_timer > 1.5:
+                countdown_text = "3"
+            elif self.kickoff_timer > 1.0:
+                countdown_text = "2"
+            elif self.kickoff_timer > 0.5:
+                countdown_text = "1"
+            else:
+                countdown_text = "FIGHT!"
+            # Play sound on text transition
+            if countdown_text != self.last_countdown_text and self.game.sound:
+                if countdown_text == "FIGHT!":
+                    self.game.sound.play("countdown_fight")
+                else:
+                    self.game.sound.play("countdown_tick")
+                self.last_countdown_text = countdown_text
             if self.kickoff_timer <= 0:
                 self.is_kickoff = False
             return
@@ -187,6 +216,10 @@ class MatchState(BaseState):
         self.match_timer -= dt
         if self.match_timer <= 0:
             self.match_timer = 0
+            # Play whistle
+            if not self.whistle_played and self.game.sound:
+                self.game.sound.play("whistle")
+                self.whistle_played = True
             # Match over!
             self.game.change_state(
                 "results",

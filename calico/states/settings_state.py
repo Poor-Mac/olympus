@@ -42,8 +42,8 @@ CONTROLS_LIST = [
 class SettingsState(BaseState):
     """Settings menu — adjust match duration, AI difficulty, view controls."""
 
-    # Selectable rows: 0=Match Duration, 1=AI Difficulty, 2=Back
-    NUM_SETTINGS = 3
+    # Selectable rows: 0=Duration, 1=Difficulty, 2=SFX Vol, 3=Music Vol, 4=Back
+    NUM_SETTINGS = 5
 
     def __init__(self, game):
         super().__init__(game)
@@ -76,7 +76,7 @@ class SettingsState(BaseState):
         elif event.key in (pygame.K_RIGHT, pygame.K_d):
             self._adjust_setting(1)
         elif event.key in (pygame.K_RETURN, pygame.K_SPACE):
-            if self.selected == 2:  # Back
+            if self.selected == 4:  # Back
                 self.game.change_state("menu")
         elif event.key == pygame.K_ESCAPE:
             self.game.change_state("menu")
@@ -100,6 +100,20 @@ class SettingsState(BaseState):
             current_idx = DIFFICULTY_OPTIONS.index(settings["difficulty"])
             new_idx = (current_idx + direction) % len(DIFFICULTY_OPTIONS)
             settings["difficulty"] = DIFFICULTY_OPTIONS[new_idx]
+
+        elif self.selected == 2:
+            # SFX Volume (0-10)
+            new_val = max(0, min(10, settings["sfx_volume"] + direction))
+            settings["sfx_volume"] = new_val
+            if self.game.sound:
+                self.game.sound.set_sfx_volume(new_val / 10.0)
+
+        elif self.selected == 3:
+            # Music Volume (0-10)
+            new_val = max(0, min(10, settings["music_volume"] + direction))
+            settings["music_volume"] = new_val
+            if self.game.sound:
+                self.game.sound.set_music_volume(new_val / 10.0)
 
     def update(self, dt):
         pass
@@ -137,6 +151,22 @@ class SettingsState(BaseState):
             screen, row_y, "AI Difficulty",
             DIFFICULTY_LABELS[settings["difficulty"]],
             is_selected=(self.selected == 1),
+        )
+
+        # Row 2: SFX Volume
+        row_y += 55
+        self._draw_setting_row(
+            screen, row_y, "SFX Volume",
+            str(settings["sfx_volume"]),
+            is_selected=(self.selected == 2),
+        )
+
+        # Row 3: Music Volume
+        row_y += 55
+        self._draw_setting_row(
+            screen, row_y, "Music Volume",
+            str(settings["music_volume"]),
+            is_selected=(self.selected == 3),
         )
 
         # --- Divider ---
@@ -183,7 +213,7 @@ class SettingsState(BaseState):
 
         # --- Back button ---
         row_y += 30
-        is_back_selected = (self.selected == 2)
+        is_back_selected = (self.selected == 4)
         if is_back_selected:
             pill_w = 160
             pill_h = 36

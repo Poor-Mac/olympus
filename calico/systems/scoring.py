@@ -11,8 +11,9 @@ from calico.constants import (
 class ScoringSystem:
     """Manages caccia scoring, missed-shot penalties, and side switching."""
 
-    def __init__(self):
+    def __init__(self, sound=None):
         self.last_event = None
+        self.sound = sound
 
     def check_score(self, ball, team_a, team_b):
         """
@@ -80,6 +81,9 @@ class ScoringSystem:
         scoring_team.score += CACCIA_POINTS
         ball.reset_to_center()
 
+        if self.sound:
+            self.sound.play("goal_scored")
+
         event = {
             "type": "caccia",
             "scoring_team": scoring_team,
@@ -117,6 +121,9 @@ class ScoringSystem:
         """Award 0.5 points to the opponent. Reset ball."""
         opponent_team.score += MISSED_SHOT_PENALTY
         ball.reset_to_center()
+
+        if self.sound:
+            self.sound.play("missed_shot")
 
         event = {
             "type": "missed",

@@ -42,6 +42,10 @@ class GoalState(BaseState):
             self.font_medium = pygame.font.Font(None, 48)
             self.font_small = pygame.font.Font(None, 32)
 
+        # Play goal celebration music
+        if self.game.sound:
+            self.game.sound.play_music("music_goal")
+
         # Reset players to formation positions
         if self.team_a is not None:
             self.team_a.reset_players()
@@ -57,6 +61,11 @@ class GoalState(BaseState):
         self.timer -= dt
         if self.timer <= 0:
             self._return_to_match()
+
+    def exit(self):
+        """Stop celebration music when leaving."""
+        if self.game.sound:
+            self.game.sound.stop_music()
 
     def _return_to_match(self):
         """Go back to the match preserving teams and scores."""

@@ -32,6 +32,22 @@ class ResultsState(BaseState):
         self.team_b = kwargs.get("team_b")
         self.selected = 0
 
+        # Record match result to history
+        if self.team_a is not None and self.team_b is not None:
+            sa, sb = self.team_a.score, self.team_b.score
+            result = "W" if sa > sb else ("L" if sb > sa else "D")
+            self.game.match_history.append({
+                "player_team": self.team_a.team_id,
+                "player_name": self.team_a.name,
+                "opponent_team": self.team_b.team_id,
+                "opponent_name": self.team_b.name,
+                "player_score": sa,
+                "opponent_score": sb,
+                "result": result,
+                "player_color": self.team_a.primary_color,
+                "opponent_color": self.team_b.primary_color,
+            })
+
         if self.font_title is None:
             self.font_title = pygame.font.Font(None, 64)
             self.font_large = pygame.font.Font(None, 80)

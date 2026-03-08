@@ -17,7 +17,18 @@ class Game:
         self.settings = {
             "match_duration": 180,    # seconds
             "difficulty": "normal",   # "easy", "normal", "hard"
+            "sfx_volume": 7,          # 0-10
+            "music_volume": 5,        # 0-10
         }
+
+        # Sound manager
+        from calico.systems.sound_manager import SoundManager
+        self.sound = SoundManager()
+        self.sound.set_sfx_volume(self.settings["sfx_volume"] / 10.0)
+        self.sound.set_music_volume(self.settings["music_volume"] / 10.0)
+
+        # Match history (persists across state transitions)
+        self.match_history = []
 
         # Import states here to avoid circular imports
         from calico.states.menu_state import MenuState
@@ -27,11 +38,13 @@ class Game:
         from calico.states.results_state import ResultsState
         from calico.states.tutorial_state import TutorialState
         from calico.states.settings_state import SettingsState
+        from calico.states.match_history_state import MatchHistoryState
 
         self.states = {
             "menu": MenuState(self),
             "tutorial": TutorialState(self),
             "settings": SettingsState(self),
+            "match_history": MatchHistoryState(self),
             "team_select": TeamSelectState(self),
             "match": MatchState(self),
             "goal": GoalState(self),
