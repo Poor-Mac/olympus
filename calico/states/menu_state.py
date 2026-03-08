@@ -3,6 +3,7 @@
 import os
 import pygame
 from calico.states.base_state import BaseState
+from calico.utils.paths import get_assets_dir
 from calico.constants import (
     SCREEN_WIDTH, SCREEN_HEIGHT,
     COLOR_UI_TEXT, COLOR_UI_ACCENT, COLOR_SAND,
@@ -39,10 +40,7 @@ class MenuState(BaseState):
 
     def _load_logo(self):
         """Load the logo image from assets, scaled to fit the menu."""
-        logo_path = os.path.join(
-            os.path.dirname(os.path.dirname(__file__)),
-            "assets", "logo.png"
-        )
+        logo_path = os.path.join(get_assets_dir(), "logo.png")
         try:
             raw = pygame.image.load(logo_path).convert_alpha()
             target_h = 280

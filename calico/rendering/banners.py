@@ -4,11 +4,12 @@ from typing import Optional
 import os
 import pygame
 from calico.constants import TEAM_COLORS
+from calico.utils.paths import get_assets_dir
 
 # Cache: {(team_id, height): pygame.Surface}
 _banner_cache = {}
 
-_ASSETS_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "assets")
+_ASSETS_DIR = get_assets_dir()
 
 
 def get_banner(team_id: str, height: int) -> Optional[pygame.Surface]:
