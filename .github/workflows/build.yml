@@ -13,8 +13,6 @@ jobs:
         include:
           - os: macos-latest
             platform: macos-arm64
-          - os: macos-15
-            platform: macos-x64
           - os: ubuntu-latest
             platform: linux-x64
           - os: windows-latest
@@ -39,40 +37,35 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pygame>=2.5.0 numpy>=1.24.0 pyinstaller>=6.0
+          pip install "pygame>=2.5.0" "numpy>=1.24.0" "pyinstaller>=6.0"
 
       - name: Build
         run: python build.py
 
-      - name: Upload artifact
+      # macOS: use ditto to create zip (preserves permissions and symlinks)
+      - name: Package macOS
+        if: runner.os == 'macOS'
+        run: |
+          cd dist
+          ditto -c -k --keepParent CalciStorico.app CalciStorico-macos.zip
+
+      - name: Upload artifact (macOS)
+        if: runner.os == 'macOS'
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.platform }}
-          path: dist/CalciStorico-*
+          path: dist/CalciStorico-macos.zip
 
-  upload-to-itch:
-    needs: build
-    runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
-    steps:
-      - name: Download all artifacts
-        uses: actions/download-artifact@v4
+      - name: Upload artifact (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
         with:
-          path: artifacts
+          name: ${{ matrix.platform }}
+          path: dist/CalciStorico/
 
-      - name: Install butler
-        run: |
-          curl -L -o butler.zip https://broth.itch.ovh/butler/linux-amd64/LATEST/archive/default
-          unzip butler.zip
-          chmod +x butler
-          ./butler -V
-
-      - name: Push to itch.io
-        env:
-          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
-        run: |
-          VERSION=${GITHUB_REF#refs/tags/v}
-          ./butler push artifacts/macos-arm64/ ${{ vars.ITCH_USERNAME }}/calcio-storico:macos-arm64 --userversion $VERSION
-          ./butler push artifacts/macos-x64/ ${{ vars.ITCH_USERNAME }}/calcio-storico:macos-x64 --userversion $VERSION
-          ./butler push artifacts/linux-x64/ ${{ vars.ITCH_USERNAME }}/calcio-storico:linux-x64 --userversion $VERSION
-          ./butler push artifacts/windows-x64/ ${{ vars.ITCH_USERNAME }}/calcio-storico:windows-x64 --userversion $VERSION
+      - name: Upload artifact (Linux)
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}
+          path: dist/CalciStorico/
